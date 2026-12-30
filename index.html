@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scroll Label Cache · CP26</title>
+<style>body{margin:0 auto;width:min(92%,950px);color:#182a32;font:1.1rem/1.55 system-ui}header,footer{padding:24px 0;border-bottom:1px solid #abc;font-size:.95rem}header{display:flex;justify-content:space-between}h1,h2{font-family:Georgia,serif;line-height:1.05;font-weight:400}h1{font-size:clamp(2.4rem,6vw,4.6rem);letter-spacing:-.04em;margin:48px 0 20px}p{max-width:740px}a{color:#006750}a.button{display:inline-block;background:#005742;color:white;padding:13px 20px;border-radius:6px;margin:12px 15px 10px 0;text-decoration:none}table{width:100%;border-collapse:collapse;font-size:clamp(.88rem,2vw,1.08rem)}td,th{text-align:right;border-bottom:1px solid #c8d6d2;padding:13px 4px}td:first-child,th:first-child{text-align:left}tbody tr:last-child{background:#e2f6ec}h2{font-size:2rem;margin:42px 0 14px}img{width:100%;height:auto}footer{margin-bottom:35px}</style>
+<header><strong>Scroll Label Cache</strong><span>CP26 · MIT code</span></header>
+<main><h1>Keep eight labels in the space of one.</h1>
+<p>Reuse registered surface labels across training epochs. For binary 0/255 masks, this optional Villa extension stores one bit per voxel and restores every original value.</p>
+<a class="button" download href="Vesuvius_Candidato_26.zip">Download source and tests</a> <a href="train26.json">Inspect training records</a>
+<h2>What fits in memory?</h2>
+<p>Eight 64³ CT patches from PHerc0841, four epochs and six timed runs per configuration. Each run used the same patch order and starting weights.</p>
+<table><thead><tr><th>Label storage</th><th>Payload</th><th>Hits</th><th>Median</th></tr></thead><tbody>
+<tr><td>Raw, limited</td><td>512 KiB</td><td>0/32</td><td>2.205 s</td></tr>
+<tr><td>Raw, full</td><td>2 MiB</td><td>24/32</td><td>1.378 s</td></tr>
+<tr><td>Packed</td><td>256 KiB</td><td>24/32</td><td>1.326 s</td></tr></tbody></table>
+<p>All 18 runs produced identical parameter hashes after each epoch. Memory figures cover cached labels only. Timings cover a small local CPU training loop with Zarr. Resampling once or accessing patches in a different order can reduce the benefit.</p>
+<p>A clean rebuild reproduced all model hashes. Median times were 1.794 s for limited raw, 1.331 s for full raw and 1.390 s for packed storage. The main advantage is lower memory use at equal reuse.</p>
+<h2>Cross-scroll alignment</h2>
+<p>Each row compares a central slice from the first valid patch in a fixed plan. The C++ transfer matched dense TPS in all three slices. Only PHerc0841 contributed to the training timings.</p>
+<img src="planes.png" alt="Three pairs of matching reference and transferred surface masks with zero differences on each 128 by 128 plane.">
+<h2>Run the comparison</h2>
+<p>Start with the README in the download. It includes a pinned Villa commit, C++17 build instructions, 75 offline tests and the public-data replay. Enable caching only for immutable labels. Full Villa training and native vc_reader integration remain unverified.</p></main>
+<footer>Independent, AI-assisted contribution. Based on <a href="https://github.com/ScrollPrize/villa/issues/3213">Villa #3213</a> by vivogf with frame clarification by milkem223 / Nick. Images derived from <a href="https://scrollprize.org/data">Vesuvius Challenge M7 predictions</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</footer></html>
